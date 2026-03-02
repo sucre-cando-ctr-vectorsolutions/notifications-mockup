@@ -88,14 +88,6 @@ builder.Services
     .BindRuntimeType<DeleteSendingIdentityModel>("DeleteSendingIdentity")
     .BindRuntimeType<SendNotificationErrorModel>("SendNotificationError")
 
-    // ── Union type interfaces → SDL union type names ───────────────────────
-    // These marker interfaces are used as resolver return types so HC can look
-    // up the existing SDL union type at schema-build time (avoids auto-creation
-    // conflicts that happen with object? return types).
-    .BindRuntimeType<ISendingIdentityResult>("SendingIdentityResult")
-    .BindRuntimeType<IDeleteSendingIdentityResult>("DeleteSendingIdentityResult")
-    .BindRuntimeType<IEmailNotificationResult>("EmailNotificationResult")
-
     // ── Resolver classes ──────────────────────────────────────────────────────
     .AddTypeExtension<QueryResolvers>()
     .AddTypeExtension<MutationResolvers>()

@@ -9,83 +9,98 @@ namespace Api.GraphQL;
 
 /// <summary>
 /// Resolver implementations for the Mutation type defined in schema.gql.
-/// Union-result mutations return marker interfaces (ISendingIdentityResult etc.)
-/// so HC can look up the SDL union type name via BindRuntimeType at schema-build time,
-/// while the concrete return type is resolved at runtime via BindRuntimeType mappings.
+///
+/// Uses ObjectTypeExtension (descriptor API) instead of [ExtendObjectType] annotations
+/// so HC binds resolvers to SDL fields explicitly by name — no return-type inference
+/// required. This is the correct pattern for SDL-first union return types, where HC
+/// would otherwise fail to match an `object?`-returning method to the SDL union field.
 /// </summary>
-[ExtendObjectType("Mutation")]
-public class MutationResolvers
+public class MutationResolvers : ObjectTypeExtension
 {
-    /// <summary>deleteNotification — @limitVisibility(level:"testing")</summary>
-    public async Task<string?> DeleteNotification(
-        string notificationId,
-        [Service] INotificationService svc,
-        CancellationToken cancellationToken)
-        => await svc.DeleteAsync(notificationId, cancellationToken);
-
-    /// <summary>Returns SendingIdentity | SendNotificationError</summary>
-    public async Task<ISendingIdentityResult?> CreateSendingIdentity(
-        SendingIdentityInput input,
-        [Service] ISendingIdentityService svc,
-        CancellationToken cancellationToken)
-        => (ISendingIdentityResult?) await svc.CreateAsync(input, cancellationToken);
-
-    /// <summary>Returns SendingIdentity | SendNotificationError</summary>
-    public async Task<ISendingIdentityResult?> UpdateSendingIdentityRestrictions(
-        UpdateSendingIdentityRestrictionsInput input,
-        [Service] ISendingIdentityService svc,
-        CancellationToken cancellationToken)
-        => (ISendingIdentityResult?) await svc.UpdateRestrictionsAsync(input, cancellationToken);
-
-    /// <summary>Returns DeleteSendingIdentity | SendNotificationError</summary>
-    public async Task<IDeleteSendingIdentityResult?> DeleteSendingIdentity(
-        string? sendingIdentityId,
-        [Service] ISendingIdentityService svc,
-        CancellationToken cancellationToken)
-        => (IDeleteSendingIdentityResult?) await svc.DeleteAsync(sendingIdentityId, cancellationToken);
-
-    /// <summary>Returns SendingIdentity | SendNotificationError</summary>
-    public async Task<ISendingIdentityResult?> UpdateSendingIdentityOwnership(
-        UpdateSendingIdentityOwnershipInput input,
-        [Service] ISendingIdentityService svc,
-        CancellationToken cancellationToken)
-        => (ISendingIdentityResult?) await svc.UpdateOwnershipAsync(input, cancellationToken);
-
-    /// <summary>Returns EmailNotification | SendNotificationError</summary>
-    public Task<IEmailNotificationResult?> SendEmailNotification(
-        SendEmailNotificationInput input,
-        CancellationToken cancellationToken)
+    protected override void Configure(IObjectTypeDescriptor descriptor)
     {
-        if (!Guid.TryParse(input.SendingIdentityId, out _))
-            return Task.FromResult<IEmailNotificationResult?>(new SendNotificationErrorModel
+        descriptor.Name("Mutation");
+
+        // deleteNotification — @limitVisibility(level:"testing")
+        descriptor.Field("deleteNotification")
+            .Resolve(async ctx =>
             {
-                ErrorCode = NotificationErrorCodes.INVALID_INPUT,
-                Message = "sendingIdentityId must be a valid UUID",
-                CorrelationId = Guid.NewGuid().ToString()
+                var svc = ctx.Service<INotificationService>();
+                var id  = ctx.ArgumentValue<string>("notificationId");
+                return await svc.DeleteAsync(id, ctx.RequestAborted);
             });
 
-        if (!Guid.TryParse(input.ApplicationId, out var appId))
-            return Task.FromResult<IEmailNotificationResult?>(new SendNotificationErrorModel
+        // createSendingIdentity → SendingIdentity | SendNotificationError
+        descriptor.Field("createSendingIdentity")
+            .Resolve(async ctx =>
             {
-                ErrorCode = NotificationErrorCodes.INVALID_INPUT,
-                Message = "applicationId must be a valid UUID",
-                CorrelationId = Guid.NewGuid().ToString()
+                var svc   = ctx.Service<ISendingIdentityService>();
+                var input = ctx.ArgumentValue<SendingIdentityInput>("input");
+                return await svc.CreateAsync(input, ctx.RequestAborted);
             });
 
-        // Stub: in production this would enqueue the email via an email provider.
-        var emailNotification = new EmailNotificationEntity
-        {
-            EmailNotificationId = Guid.NewGuid(),
-            NotificationId = Guid.NewGuid(),
-            ToAddress = input.ToAddress,
-            Subject = input.Subject,
-            Status = EmailStatus.SUBMITTED,
-            ApplicationId = appId,
-            ExternalTenantId = input.ExternalTenantId,
-            CreatedAt = DateTimeOffset.UtcNow,
-            UpdatedAt = DateTimeOffset.UtcNow
-        };
+        // updateSendingIdentityRestrictions → SendingIdentity | SendNotificationError
+        descriptor.Field("updateSendingIdentityRestrictions")
+            .Resolve(async ctx =>
+            {
+                var svc   = ctx.Service<ISendingIdentityService>();
+                var input = ctx.ArgumentValue<UpdateSendingIdentityRestrictionsInput>("input");
+                return await svc.UpdateRestrictionsAsync(input, ctx.RequestAborted);
+            });
 
-        return Task.FromResult<IEmailNotificationResult?>(emailNotification);
+        // deleteSendingIdentity → DeleteSendingIdentity | SendNotificationError
+        descriptor.Field("deleteSendingIdentity")
+            .Resolve(async ctx =>
+            {
+                var svc = ctx.Service<ISendingIdentityService>();
+                var id  = ctx.ArgumentValue<string?>("sendingIdentityId");
+                return await svc.DeleteAsync(id, ctx.RequestAborted);
+            });
+
+        // updateSendingIdentityOwnership → SendingIdentity | SendNotificationError
+        descriptor.Field("updateSendingIdentityOwnership")
+            .Resolve(async ctx =>
+            {
+                var svc   = ctx.Service<ISendingIdentityService>();
+                var input = ctx.ArgumentValue<UpdateSendingIdentityOwnershipInput>("input");
+                return await svc.UpdateOwnershipAsync(input, ctx.RequestAborted);
+            });
+
+        // sendEmailNotification → EmailNotification | SendNotificationError
+        descriptor.Field("sendEmailNotification")
+            .Resolve(ctx =>
+            {
+                var input = ctx.ArgumentValue<SendEmailNotificationInput>("input");
+
+                if (!Guid.TryParse(input.SendingIdentityId, out _))
+                    return (object?)new SendNotificationErrorModel
+                    {
+                        ErrorCode    = NotificationErrorCodes.INVALID_INPUT,
+                        Message      = "sendingIdentityId must be a valid UUID",
+                        CorrelationId = Guid.NewGuid().ToString()
+                    };
+
+                if (!Guid.TryParse(input.ApplicationId, out var appId))
+                    return (object?)new SendNotificationErrorModel
+                    {
+                        ErrorCode    = NotificationErrorCodes.INVALID_INPUT,
+                        Message      = "applicationId must be a valid UUID",
+                        CorrelationId = Guid.NewGuid().ToString()
+                    };
+
+                // Stub: in production this would enqueue the email via an email provider.
+                return (object?)new EmailNotificationEntity
+                {
+                    EmailNotificationId = Guid.NewGuid(),
+                    NotificationId      = Guid.NewGuid(),
+                    ToAddress           = input.ToAddress,
+                    Subject             = input.Subject,
+                    Status              = EmailStatus.SUBMITTED,
+                    ApplicationId       = appId,
+                    ExternalTenantId    = input.ExternalTenantId,
+                    CreatedAt           = DateTimeOffset.UtcNow,
+                    UpdatedAt           = DateTimeOffset.UtcNow
+                };
+            });
     }
 }
