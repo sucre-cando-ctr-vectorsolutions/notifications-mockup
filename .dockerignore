@@ -1,0 +1,22 @@
+# Build artifacts — must not enter the Docker build context
+**/bin/
+**/obj/
+
+# Local secrets
+.env
+*.env.local
+
+# Git and IDE
+.git/
+.vs/
+.idea/
+*.user
+
+# Docs / test results
+README.md
+**/*.md
+**/TestResults/
+
+# OS
+.DS_Store
+Thumbs.db

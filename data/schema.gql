@@ -1,0 +1,112 @@
+directive @key(fields: String!) repeatable on OBJECT | INTERFACE
+directive @limitVisibility(level: String) on FIELD_DEFINITION
+
+scalar DateTime
+
+# Base root types required by SDL validity rules; fields added via extend blocks
+type Query
+type Mutation
+
+# ── Object types ─────────────────────────────────────────────────────────────
+
+type Notification @key(fields: "notificationId") {
+  notificationId: ID!
+  applicationId: ID!
+  externalTenantId: String
+  subject: String
+  body: String
+  sendingIdentityId: ID
+  status: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+type SendingIdentity @key(fields: "sendingIdentityId") {
+  sendingIdentityId: ID!
+  applicationId: ID!
+  externalTenantId: String
+  type: SendingIdentityType
+  address: String
+  displayName: String
+  verificationStatus: VerificationStatus
+  restrictionType: SendingIdentityRestrictionType
+  allowlist: [String]
+  blocklist: [String]
+  ownerId: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+type EmailDeliveryEvent @key(fields: "emailDeliveryEventId") {
+  emailDeliveryEventId: ID!
+  emailMessageId: ID
+  eventTime: DateTime
+  eventType: EmailStatus
+  bounceType: String
+  bounceSubType: String
+  bounceStatusCode: String
+  bounceDiagnosticCode: String
+  complaintType: String
+  delayType: String
+  errorCode: String
+  applicationId: ID!
+  externalTenantId: String
+}
+
+type EmailSuppression @key(fields: "emailSuppressionId") {
+  emailSuppressionId: ID!
+  emailAddress: String!
+  reason: EmailSuppressionReason
+  applicationId: ID!
+  externalTenantId: String
+  createdAt: DateTime
+}
+
+type EmailNotification {
+  emailNotificationId: ID!
+  notificationId: ID!
+  emailMessageId: ID
+  toAddress: String
+  fromAddress: String
+  subject: String
+  status: EmailStatus
+  applicationId: ID!
+  externalTenantId: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+type SendNotificationError {
+  message: String
+  errorCode: NotificationErrorCodes
+  correlationId: String
+}
+
+type DeleteSendingIdentity {
+  sendingIdentityId: ID!
+  deleted: Boolean!
+}
+
+# ── Union results ─────────────────────────────────────────────────────────────
+
+union SendingIdentityResult = SendingIdentity | SendNotificationError
+union DeleteSendingIdentityResult = DeleteSendingIdentity | SendNotificationError
+union EmailNotificationResult = EmailNotification | SendNotificationError
+
+# ── Root operations ───────────────────────────────────────────────────────────
+
+extend type Query {
+  notifications(filter: NotificationFilterInput): [Notification]
+  notification(id: ID): Notification
+  sendingIdentities(filter: SendingIdentityFilterInput): [SendingIdentity]
+  emailDeliveryEvents(emailMessageId: ID!): [EmailDeliveryEvent]
+}
+
+extend type Mutation {
+  deleteNotification(notificationId: ID!): ID @limitVisibility(level: "testing")
+  createSendingIdentity(input: SendingIdentityInput): SendingIdentityResult
+  updateSendingIdentityRestrictions(input: UpdateSendingIdentityRestrictionsInput): SendingIdentityResult
+  deleteSendingIdentity(sendingIdentityId: ID): DeleteSendingIdentityResult
+  updateSendingIdentityOwnership(input: UpdateSendingIdentityOwnershipInput): SendingIdentityResult
+  sendEmailNotification(input: SendEmailNotificationInput): EmailNotificationResult
+}

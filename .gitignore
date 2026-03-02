@@ -1,0 +1,29 @@
+
+# Build outputs
+bin/
+obj/
+out/
+
+# .NET / NuGet
+*.user
+*.suo
+.vs/
+.idea/
+*.nupkg
+packages/
+project.lock.json
+
+# Environment / secrets
+.env
+*.env.local
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
