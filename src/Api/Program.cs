@@ -12,6 +12,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ── SDL schema ────────────────────────────────────────────────────────────────
+// Loaded from an embedded resource so it is always present regardless of the
+// working directory or publish-output configuration (no loose file required).
+using var schemaStream = typeof(Program).Assembly
+    .GetManifestResourceStream("schema.gql")
+    ?? throw new InvalidOperationException(
+        "Embedded resource 'schema.gql' not found. " +
+        "Ensure data/schema.gql is listed as EmbeddedResource in Api.csproj.");
+var schemaSdl = new StreamReader(schemaStream).ReadToEnd();
+
 // ── Configuration ─────────────────────────────────────────────────────────────
 // docker-compose passes .env values as environment variables;
 // ASP.NET Core reads them automatically via AddEnvironmentVariables().
@@ -67,7 +77,7 @@ builder.Services
     .AddInputObjectType<SendEmailNotificationInput>()           .BindRuntimeType<SendEmailNotificationInput>("SendEmailNotificationInput")
 
     // ── SDL document (output types + root operations) ─────────────────────────
-    .AddDocumentFromFile("schema.gql")
+    .AddDocumentFromString(schemaSdl)
 
     // ── Output types → C# runtime types ──────────────────────────────────────
     .BindRuntimeType<NotificationEntity>("Notification")

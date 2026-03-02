@@ -25,14 +25,12 @@
   </ItemGroup>
 
   <!--
-    Link schema.gql (outside the project directory) into the build output.
-    Must use Include (not Update) for files external to the project folder.
+    Embed schema.gql inside Api.dll so it is always available at runtime
+    regardless of working directory or publish-output copy behaviour.
+    Accessed via Assembly.GetManifestResourceStream("schema.gql").
   -->
   <ItemGroup>
-    <None Include="..\..\data\schema.gql" Link="schema.gql">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-    </None>
+    <EmbeddedResource Include="..\..\data\schema.gql" LogicalName="schema.gql" />
   </ItemGroup>
 
 </Project>
