@@ -268,13 +268,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("text")
                 .HasColumnName("external_tenant_id");
 
+            b.Property<string>("ExternalUserId")
+                .HasColumnType("text")
+                .HasColumnName("external_user_id");
+
             b.Property<string>("FromAddress")
                 .HasColumnType("text")
                 .HasColumnName("from_address");
 
+            b.Property<string>("MessageId")
+                .HasColumnType("text")
+                .HasColumnName("message_id");
+
             b.Property<Guid?>("NotificationId")
                 .HasColumnType("uuid")
                 .HasColumnName("notification_id");
+
+            b.Property<string>("Status")
+                .HasColumnType("text")
+                .HasColumnName("status");
+
+            b.Property<DateTimeOffset?>("StatusDateTime")
+                .HasColumnType("timestamptz")
+                .HasColumnName("status_datetime");
 
             b.Property<string>("Subject")
                 .HasColumnType("text")
@@ -289,6 +305,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnName("updated_at");
 
             b.HasKey("EmailMessageId");
+
+            b.HasIndex("ApplicationId")
+                .HasDatabaseName("ix_email_messages_application_id");
+
+            b.HasIndex("ApplicationId", "ExternalTenantId", "CreatedAt")
+                .HasDatabaseName("ix_email_messages_app_tenant_created");
 
             b.ToTable("email_messages");
         });

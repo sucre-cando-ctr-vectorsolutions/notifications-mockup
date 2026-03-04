@@ -105,12 +105,20 @@ public class AppDbContext : DbContext, IAppDbContext
             e.Property(x => x.NotificationId).HasColumnName("notification_id");
             e.Property(x => x.FromAddress).HasColumnName("from_address");
             e.Property(x => x.ToAddress).HasColumnName("to_address");
+            e.Ignore(x => x.RecipientAddress); // computed alias for ToAddress
+            e.Property(x => x.ExternalUserId).HasColumnName("external_user_id");
+            e.Property(x => x.MessageId).HasColumnName("message_id");
             e.Property(x => x.Subject).HasColumnName("subject");
             e.Property(x => x.Body).HasColumnName("body");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>();
+            e.Property(x => x.StatusDateTime).HasColumnName("status_datetime").HasColumnType("timestamptz");
             e.Property(x => x.ApplicationId).HasColumnName("application_id");
             e.Property(x => x.ExternalTenantId).HasColumnName("external_tenant_id");
             e.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            e.HasIndex(x => x.ApplicationId).HasDatabaseName("ix_email_messages_application_id");
+            e.HasIndex(x => new { x.ApplicationId, x.ExternalTenantId, x.CreatedAt })
+                .HasDatabaseName("ix_email_messages_app_tenant_created");
         });
 
         // ── EmailNotifications ─────────────────────────────────────────────────

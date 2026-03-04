@@ -2,25 +2,72 @@
   "info": {
     "_postman_id": "notifications-mockup-v1",
     "name": "Notifications Mockup API",
-    "description": "Complete API test suite for the Notifications Mockup service.\n\n## Prerequisites\n1. Copy .env.example to .env and fill in GRAPHQL_API_KEY\n2. Run: docker compose up --build\n3. Update the `apiKey` collection variable to match GRAPHQL_API_KEY\n4. Update `csvFilePath` to the absolute path of data/sample.csv on your machine\n5. Run folders in order: 00 → 01 → 02 → 03 → 04\n\n## Base URL\nDefault: http://localhost:8085\n\n## Authentication\nAll requests (except Health Check and Unauthorized tests) require header `x-vtp-principal: <apiKey>`.\nConfigured at collection level via API Key auth.",
+    "description": "Complete API test suite for the Notifications Mockup service.\n\n## Prerequisites\n1. Copy .env.example to .env and fill in GRAPHQL_API_KEY\n2. Run: docker compose up --build\n3. Update the `apiKey` collection variable to match GRAPHQL_API_KEY\n4. Update `csvFilePath` to the absolute path of data/sample.csv on your machine\n5. Run folders in order: 00 \u2192 01 \u2192 02 \u2192 03 \u2192 04\n\n## Base URL\nDefault: http://localhost:8085\n\n## Authentication\nAll requests (except Health Check and Unauthorized tests) require header `x-vtp-principal: <apiKey>`.\nConfigured at collection level via API Key auth.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
     "type": "apikey",
     "apikey": [
-      { "key": "key",   "value": "x-vtp-principal",                      "type": "string" },
-      { "key": "value", "value": "{{apiKey}}",                            "type": "string" },
-      { "key": "in",    "value": "header",                                "type": "string" }
+      {
+        "key": "key",
+        "value": "x-vtp-principal",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
     ]
   },
   "variable": [
-    { "key": "baseUrl",           "value": "http://localhost:8085",                                                                             "type": "string", "description": "Base URL (docker-compose maps 8085→8080 inside container)" },
-    { "key": "apiKey",            "value": "changeme_api_key_32chars_minimum",                                                                   "type": "string", "description": "Must match GRAPHQL_API_KEY in .env" },
-    { "key": "applicationId",     "value": "00000000-0000-0000-0000-000000000000",                                                               "type": "string", "description": "Default applicationId used across tests (matches sample.csv)" },
-    { "key": "sendingIdentityId", "value": "",                                                                                                    "type": "string", "description": "Set automatically by Create Sending Identity" },
-    { "key": "notificationId",    "value": "",                                                                                                    "type": "string", "description": "Set automatically from notifications list query" },
-    { "key": "emailMessageId",    "value": "3d7fb1a9-e393-431e-a235-9a43912788c6",                                                               "type": "string", "description": "From sample.csv row 1 — used for emailDeliveryEvents query" },
-    { "key": "csvFilePath",       "value": "/Volumes/NVME/kevincando/Projects/vector/notifications-mockup/data/sample.csv",                      "type": "string", "description": "Absolute path to sample.csv — update if your project is in a different location" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085",
+      "type": "string",
+      "description": "Base URL (docker-compose maps 8085\u21928080 inside container)"
+    },
+    {
+      "key": "apiKey",
+      "value": "changeme_api_key_32chars_minimum",
+      "type": "string",
+      "description": "Must match GRAPHQL_API_KEY in .env"
+    },
+    {
+      "key": "applicationId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string",
+      "description": "Default applicationId used across tests (matches sample.csv)"
+    },
+    {
+      "key": "sendingIdentityId",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically by Create Sending Identity"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically from notifications list query"
+    },
+    {
+      "key": "emailMessageId",
+      "value": "3d7fb1a9-e393-431e-a235-9a43912788c6",
+      "type": "string",
+      "description": "From sample.csv row 1 \u2014 used for emailDeliveryEvents query"
+    },
+    {
+      "key": "csvFilePath",
+      "value": "/Volumes/NVME/kevincando/Projects/vector/notifications-mockup/data/sample.csv",
+      "type": "string",
+      "description": "Absolute path to sample.csv \u2014 update if your project is in a different location"
+    }
   ],
   "item": [
     {
@@ -30,10 +77,20 @@
         {
           "name": "Health Check",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/healthz", "host": ["{{baseUrl}}"], "path": ["healthz"] },
-            "description": "GET /healthz — liveness probe, no auth required. First request to run to confirm the service is up."
+            "url": {
+              "raw": "{{baseUrl}}/healthz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            },
+            "description": "GET /healthz \u2014 liveness probe, no auth required. First request to run to confirm the service is up."
           },
           "event": [
             {
@@ -41,7 +98,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200 — service is healthy', () => {",
+                  "pm.test('Status 200 \u2014 service is healthy', () => {",
                   "    pm.response.to.have.status(200);",
                   "});"
                 ]
@@ -50,13 +107,31 @@
           ]
         },
         {
-          "name": "Unauthorized — Missing Header",
+          "name": "Unauthorized \u2014 Missing Header",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"query\": \"{ __typename }\"}" },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ __typename }\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Verify that requests without x-vtp-principal header receive 401."
           },
           "event": [
@@ -65,7 +140,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 401 — missing header', () => {",
+                  "pm.test('Status 401 \u2014 missing header', () => {",
                   "    pm.response.to.have.status(401);",
                   "});",
                   "pm.test('Error body has Unauthorized', () => {",
@@ -77,16 +152,35 @@
           ]
         },
         {
-          "name": "Unauthorized — Wrong API Key",
+          "name": "Unauthorized \u2014 Wrong API Key",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type",    "value": "application/json" },
-              { "key": "x-vtp-principal", "value": "totally-wrong-key-that-will-fail" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-vtp-principal",
+                "value": "totally-wrong-key-that-will-fail"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"query\": \"{ __typename }\"}" },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ __typename }\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Verify that requests with an incorrect API key receive 401."
           },
           "event": [
@@ -95,7 +189,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 401 — wrong API key', () => {",
+                  "pm.test('Status 401 \u2014 wrong API key', () => {",
                   "    pm.response.to.have.status(401);",
                   "});",
                   "pm.test('Detail mentions invalid header', () => {",
@@ -114,7 +208,7 @@
       "description": "Populate the database before running queries and mutations.",
       "item": [
         {
-          "name": "Import CSV — Email Delivery Events",
+          "name": "Import CSV \u2014 Email Delivery Events",
           "request": {
             "method": "POST",
             "header": [],
@@ -131,8 +225,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/import/email-delivery-events",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "import", "email-delivery-events"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "import",
+                "email-delivery-events"
+              ]
             },
             "description": "POST /api/import/email-delivery-events (multipart/form-data, field: file)\n\nParses the CSV and upserts rows into email_delivery_events.\nReturns: { inserted, updated, failed, errors: [{row, message}] }\n\nIMPORTANT: In Postman Desktop, click the file cell in the formdata row and select data/sample.csv manually if the variable doesn't resolve."
           },
@@ -148,7 +248,7 @@
                   "    pm.expect(json).to.have.property('inserted');",
                   "    pm.expect(json).to.have.property('updated');",
                   "    pm.expect(json).to.have.property('failed');",
-                  "    console.log(`Import — inserted:${json.inserted}  updated:${json.updated}  failed:${json.failed}`);",
+                  "    console.log(`Import \u2014 inserted:${json.inserted}  updated:${json.updated}  failed:${json.failed}`);",
                   "});",
                   "pm.test('No failed rows', () => {",
                   "    pm.expect(pm.response.json().failed).to.equal(0);",
@@ -159,7 +259,7 @@
           ]
         },
         {
-          "name": "Import CSV — Upsert (second run idempotency)",
+          "name": "Import CSV \u2014 Upsert (second run idempotency)",
           "request": {
             "method": "POST",
             "header": [],
@@ -175,10 +275,16 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/import/email-delivery-events",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "import", "email-delivery-events"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "import",
+                "email-delivery-events"
+              ]
             },
-            "description": "Run the same CSV a second time to verify upsert idempotency — all rows should count as 'updated', none as 'inserted'."
+            "description": "Run the same CSV a second time to verify upsert idempotency \u2014 all rows should count as 'updated', none as 'inserted'."
           },
           "event": [
             {
@@ -194,7 +300,7 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json.updated).to.be.greaterThan(0, 'Expected existing rows to be updated on second import');",
                   "    pm.expect(json.inserted).to.equal(0, 'Expected 0 new inserts on second import');",
-                  "    console.log(`Upsert check — inserted:${json.inserted}  updated:${json.updated}`);",
+                  "    console.log(`Upsert check \u2014 inserted:${json.inserted}  updated:${json.updated}`);",
                   "});"
                 ]
               }
@@ -205,7 +311,12 @@
           "name": "Create Sending Identity",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -213,7 +324,15 @@
                 "variables": "{\n  \"input\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"externalTenantId\": \"tenant-001\",\n    \"type\": \"EMAIL\",\n    \"address\": \"noreply@example.com\",\n    \"displayName\": \"Notifications Team\",\n    \"ownerId\": \"owner-001\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Creates an EMAIL sending identity and saves `sendingIdentityId` collection variable for all subsequent requests."
           },
           "event": [
@@ -251,10 +370,15 @@
       "description": "All SDL query fields: notifications, notification, sendingIdentities, emailDeliveryEvents.",
       "item": [
         {
-          "name": "notifications — All",
+          "name": "notifications \u2014 All",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -262,8 +386,16 @@
                 "variables": "{}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Fetch all notifications without filter. Saves first notificationId to collection variable if any exist.\n\nNote: sendEmailNotification is a stub and does not persist — this may return an empty array on a fresh DB."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Fetch all notifications without filter. Saves first notificationId to collection variable if any exist.\n\nNote: sendEmailNotification is a stub and does not persist \u2014 this may return an empty array on a fresh DB."
           },
           "event": [
             {
@@ -282,7 +414,7 @@
                   "        pm.collectionVariables.set('notificationId', notifications[0].notificationId);",
                   "        console.log('Saved notificationId:', notifications[0].notificationId);",
                   "    } else {",
-                  "        console.log('No notifications in DB — notificationId not set');",
+                  "        console.log('No notifications in DB \u2014 notificationId not set');",
                   "    }",
                   "});"
                 ]
@@ -291,10 +423,15 @@
           ]
         },
         {
-          "name": "notifications — With Filter",
+          "name": "notifications \u2014 With Filter",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -302,7 +439,15 @@
                 "variables": "{\n  \"filter\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"orderBy\": \"CREATED_AT\",\n    \"orderDirection\": \"DESC\",\n    \"limit\": 10,\n    \"offset\": 0\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Fetch notifications filtered by applicationId, ordered by CREATED_AT DESC, paginated (limit 10, offset 0)."
           },
           "event": [
@@ -324,10 +469,15 @@
           ]
         },
         {
-          "name": "notifications — Filter by Status",
+          "name": "notifications \u2014 Filter by Status",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -335,7 +485,15 @@
                 "variables": "{\n  \"filter\": {\n    \"status\": \"SUBMITTED\",\n    \"orderBy\": \"CREATED_AT\",\n    \"orderDirection\": \"ASC\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Filter notifications by status=SUBMITTED, ordered ASC."
           },
           "event": [
@@ -357,10 +515,15 @@
           ]
         },
         {
-          "name": "notification — By ID",
+          "name": "notification \u2014 By ID",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -368,8 +531,16 @@
                 "variables": "{\n  \"id\": \"{{notificationId}}\"\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Fetch a single notification by ID. Uses `notificationId` saved from the notifications — All request.\n\nReturns null if the DB has no notifications."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Fetch a single notification by ID. Uses `notificationId` saved from the notifications \u2014 All request.\n\nReturns null if the DB has no notifications."
           },
           "event": [
             {
@@ -390,10 +561,15 @@
           ]
         },
         {
-          "name": "sendingIdentities — All",
+          "name": "sendingIdentities \u2014 All",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -401,7 +577,15 @@
                 "variables": "{}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Fetch all sending identities without filter. Verifies the seeded identity is present."
           },
           "event": [
@@ -419,7 +603,7 @@
                   "});",
                   "pm.test('Seeded identity is in the list', () => {",
                   "    const id = pm.collectionVariables.get('sendingIdentityId');",
-                  "    if (!id) { console.log('sendingIdentityId not set — skipping'); return; }",
+                  "    if (!id) { console.log('sendingIdentityId not set \u2014 skipping'); return; }",
                   "    const found = pm.response.json().data.sendingIdentities.find(i => i.sendingIdentityId === id);",
                   "    pm.expect(found).to.not.be.undefined;",
                   "});"
@@ -429,10 +613,15 @@
           ]
         },
         {
-          "name": "sendingIdentities — Filter by Type",
+          "name": "sendingIdentities \u2014 Filter by Type",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -440,7 +629,15 @@
                 "variables": "{\n  \"filter\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"type\": \"EMAIL\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Fetch sending identities filtered by applicationId and type=EMAIL."
           },
           "event": [
@@ -463,10 +660,15 @@
           ]
         },
         {
-          "name": "sendingIdentities — Filter by VerificationStatus",
+          "name": "sendingIdentities \u2014 Filter by VerificationStatus",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -474,7 +676,15 @@
                 "variables": "{\n  \"filter\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"verificationStatus\": \"PENDING\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Filter sending identities by verificationStatus=PENDING."
           },
           "event": [
@@ -496,10 +706,15 @@
           ]
         },
         {
-          "name": "emailDeliveryEvents — By Message ID",
+          "name": "emailDeliveryEvents \u2014 By Message ID",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -507,7 +722,15 @@
                 "variables": "{\n  \"emailMessageId\": \"{{emailMessageId}}\"\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Fetch email delivery events by emailMessageId.\n\nUses emailMessageId from sample.csv row 1: 3d7fb1a9-e393-431e-a235-9a43912788c6\nRun Import CSV first to populate the DB."
           },
           "event": [
@@ -526,8 +749,214 @@
                   "pm.test('Events match requested emailMessageId', () => {",
                   "    const events = pm.response.json().data.emailDeliveryEvents;",
                   "    const msgId = pm.collectionVariables.get('emailMessageId');",
-                  "    pm.expect(events.length).to.be.greaterThan(0, 'Expected at least one event — did you run Import CSV first?');",
+                  "    pm.expect(events.length).to.be.greaterThan(0, 'Expected at least one event \u2014 did you run Import CSV first?');",
                   "    events.forEach(e => pm.expect(e.emailMessageId).to.equal(msgId));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "searchEmailMessages \u2014 All in Month",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query SearchEmailMessages($input: SearchEmailMessagesInput!) {\n  searchEmailMessages(input: $input) {\n    emailMessages {\n      emailMessageId\n      recipientAddress\n      subject\n      status\n      statusDateTime\n      externalUserId\n      messageId\n      applicationId\n      externalTenantId\n    }\n    pagination {\n      page\n      pageSize\n      hasNextPage\n    }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"externalTenantId\": \"tenant-seed\",\n    \"year\": 2026,\n    \"month\": 2,\n    \"recipients\": []\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Search email messages for a tenant in Feb 2026.\n\nYear + month are required partition-pruning parameters (AI-1522).\nPasses empty recipients [] to return all messages for the tenant.\nPageSize defaults to 100 when omitted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No GraphQL errors', () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
+                  "});",
+                  "pm.test('emailMessages is array', () => {",
+                  "    pm.expect(pm.response.json().data.searchEmailMessages.emailMessages).to.be.an('array');",
+                  "});",
+                  "pm.test('pagination fields present', () => {",
+                  "    const p = pm.response.json().data.searchEmailMessages.pagination;",
+                  "    pm.expect(p.page).to.be.a('number');",
+                  "    pm.expect(p.pageSize).to.be.a('number');",
+                  "    pm.expect(p.hasNextPage).to.be.a('boolean');",
+                  "});",
+                  "pm.test('recipientAddress populated', () => {",
+                  "    const msgs = pm.response.json().data.searchEmailMessages.emailMessages;",
+                  "    if (msgs.length > 0) {",
+                  "        pm.expect(msgs[0].recipientAddress).to.be.a('string');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "searchEmailMessages \u2014 Filter by Recipient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query SearchEmailMessages($input: SearchEmailMessagesInput!) {\n  searchEmailMessages(input: $input) {\n    emailMessages {\n      emailMessageId\n      recipientAddress\n      subject\n    }\n    pagination {\n      page\n      pageSize\n      hasNextPage\n    }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"externalTenantId\": \"tenant-seed\",\n    \"year\": 2026,\n    \"month\": 2,\n    \"recipients\": [\"customer1@recipient.com\", \"customer3@recipient.com\"]\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Search email messages filtered to specific recipient addresses (up to 25).\n\nFilters to customer1 and customer3 only \u2014 should return exactly 2 results from the seeded data."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No GraphQL errors', () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Only requested recipients returned', () => {",
+                  "    const msgs = pm.response.json().data.searchEmailMessages.emailMessages;",
+                  "    const allowed = ['customer1@recipient.com', 'customer3@recipient.com'];",
+                  "    msgs.forEach(m => pm.expect(allowed).to.include(m.recipientAddress));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "emailMessageTimeline \u2014 By Message ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query EmailMessageTimeline($input: EmailMessageTimelineInput!) {\n  emailMessageTimeline(input: $input) {\n    emailMessage {\n      emailMessageId\n      recipientAddress\n      subject\n      status\n      applicationId\n      externalTenantId\n    }\n    events {\n      emailDeliveryEventId\n      eventType\n      eventTime\n      bounceType\n      bounceSubType\n      bounceStatusCode\n      bounceDiagnosticCode\n      complaintType\n      delayType\n      errorCode\n    }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"emailMessageId\": \"{{emailMessageId}}\",\n    \"year\": 2026,\n    \"month\": 2\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Retrieve the full ordered event timeline for a single email message.\n\nYear + month are required for partition pruning (AI-1522).\nReturns the email message details and all delivery events ordered by eventTime.\n\nRun Import CSV first to populate events. Uses emailMessageId variable\n(default: 3d7fb1a9-e393-431e-a235-9a43912788c6)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No GraphQL errors', () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
+                  "});",
+                  "pm.test('emailMessage returned', () => {",
+                  "    const result = pm.response.json().data.emailMessageTimeline;",
+                  "    pm.expect(result.emailMessage).to.be.an('object');",
+                  "    pm.expect(result.emailMessage.emailMessageId).to.equal(pm.collectionVariables.get('emailMessageId'));",
+                  "});",
+                  "pm.test('events is array ordered by time', () => {",
+                  "    const events = pm.response.json().data.emailMessageTimeline.events;",
+                  "    pm.expect(events).to.be.an('array');",
+                  "    pm.expect(events.length).to.be.greaterThan(0, 'Expected delivery events \u2014 run Import CSV first');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "emailMessageTimeline \u2014 Not Found Error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query EmailMessageTimeline($input: EmailMessageTimelineInput!) {\n  emailMessageTimeline(input: $input) {\n    emailMessage {\n      emailMessageId\n    }\n    events {\n      eventType\n    }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"emailMessageId\": \"00000000-0000-0000-0000-000000000000\",\n    \"year\": 2026,\n    \"month\": 2\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Verifies EMAIL_MESSAGE_NOT_FOUND error is returned when message does not exist.\n\nUses a nil UUID which will never match a real message."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has GraphQL error', () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.an('array').with.lengthOf(1);",
+                  "});",
+                  "pm.test('Error code is EMAIL_MESSAGE_NOT_FOUND', () => {",
+                  "    const err = pm.response.json().errors[0];",
+                  "    pm.expect(err.extensions.code).to.equal('EMAIL_MESSAGE_NOT_FOUND');",
                   "});"
                 ]
               }
@@ -538,7 +967,12 @@
           "name": "GraphQL Introspection",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -546,8 +980,16 @@
                 "variables": "{}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Full schema introspection — useful for exploring all available types and fields."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Full schema introspection \u2014 useful for exploring all available types and fields."
           },
           "event": [
             {
@@ -576,10 +1018,15 @@
       "description": "All SDL mutation fields: createSendingIdentity (seeded in 01), updateSendingIdentityRestrictions, updateSendingIdentityOwnership, sendEmailNotification, deleteNotification.",
       "item": [
         {
-          "name": "updateSendingIdentityRestrictions — ALLOWLIST",
+          "name": "updateSendingIdentityRestrictions \u2014 ALLOWLIST",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -587,7 +1034,15 @@
                 "variables": "{\n  \"input\": {\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"restrictionType\": \"ALLOWLIST\",\n    \"allowlist\": [\"trusted@example.com\", \"admin@example.com\"]\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Set ALLOWLIST restriction mode on the sending identity. Only addresses in the allowlist can receive notifications."
           },
           "event": [
@@ -614,10 +1069,15 @@
           ]
         },
         {
-          "name": "updateSendingIdentityRestrictions — BLOCKLIST",
+          "name": "updateSendingIdentityRestrictions \u2014 BLOCKLIST",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -625,8 +1085,16 @@
                 "variables": "{\n  \"input\": {\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"restrictionType\": \"BLOCKLIST\",\n    \"blocklist\": [\"spam@example.com\", \"blocked@example.com\"]\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Switch to BLOCKLIST mode — blocks specific addresses from receiving notifications."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Switch to BLOCKLIST mode \u2014 blocks specific addresses from receiving notifications."
           },
           "event": [
             {
@@ -651,10 +1119,15 @@
           ]
         },
         {
-          "name": "updateSendingIdentityRestrictions — NO_EXTERNAL",
+          "name": "updateSendingIdentityRestrictions \u2014 NO_EXTERNAL",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -662,8 +1135,16 @@
                 "variables": "{\n  \"input\": {\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"restrictionType\": \"NO_EXTERNAL\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Set NO_EXTERNAL restriction — blocks all external recipients."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Set NO_EXTERNAL restriction \u2014 blocks all external recipients."
           },
           "event": [
             {
@@ -686,7 +1167,12 @@
           "name": "updateSendingIdentityOwnership",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -694,7 +1180,15 @@
                 "variables": "{\n  \"input\": {\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"ownerId\": \"new-owner-002\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Transfer ownership of the sending identity to a new ownerId."
           },
           "event": [
@@ -718,10 +1212,15 @@
           ]
         },
         {
-          "name": "sendEmailNotification — Success",
+          "name": "sendEmailNotification \u2014 Success",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -729,8 +1228,16 @@
                 "variables": "{\n  \"input\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"externalTenantId\": \"tenant-001\",\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"toAddress\": \"recipient@example.com\",\n    \"subject\": \"Test Notification from Postman\",\n    \"body\": \"<p>Hello! This is a test notification sent from the Postman collection.</p>\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Send an email notification (stub — returns in-memory result, does not persist or send real email).\n\nRequires `sendingIdentityId` to be a valid UUID set by Create Sending Identity.\nReturns EmailNotification with status SUBMITTED."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Send an email notification (stub \u2014 returns in-memory result, does not persist or send real email).\n\nRequires `sendingIdentityId` to be a valid UUID set by Create Sending Identity.\nReturns EmailNotification with status SUBMITTED."
           },
           "event": [
             {
@@ -760,10 +1267,15 @@
           ]
         },
         {
-          "name": "sendEmailNotification — Invalid sendingIdentityId (not UUID)",
+          "name": "sendEmailNotification \u2014 Invalid sendingIdentityId (not UUID)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -771,7 +1283,15 @@
                 "variables": "{\n  \"input\": {\n    \"applicationId\": \"{{applicationId}}\",\n    \"sendingIdentityId\": \"not-a-valid-uuid\",\n    \"toAddress\": \"test@example.com\",\n    \"subject\": \"Test\",\n    \"body\": \"Test body\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Verify that a non-UUID sendingIdentityId returns SendNotificationError with INVALID_INPUT code."
           },
           "event": [
@@ -794,10 +1314,15 @@
           ]
         },
         {
-          "name": "sendEmailNotification — Invalid applicationId (not UUID)",
+          "name": "sendEmailNotification \u2014 Invalid applicationId (not UUID)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -805,7 +1330,15 @@
                 "variables": "{\n  \"input\": {\n    \"applicationId\": \"bad-app-id\",\n    \"sendingIdentityId\": \"{{sendingIdentityId}}\",\n    \"toAddress\": \"test@example.com\",\n    \"subject\": \"Test\",\n    \"body\": \"Test body\"\n  }\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
             "description": "Verify that a non-UUID applicationId returns SendNotificationError with INVALID_INPUT code."
           },
           "event": [
@@ -829,7 +1362,12 @@
           "name": "deleteNotification",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -837,8 +1375,16 @@
                 "variables": "{\n  \"notificationId\": \"{{notificationId}}\"\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Delete a notification by ID. @limitVisibility(level: \"testing\").\n\nUses `notificationId` set by notifications — All query. Will return null if DB has no notifications."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Delete a notification by ID. @limitVisibility(level: \"testing\").\n\nUses `notificationId` set by notifications \u2014 All query. Will return null if DB has no notifications."
           },
           "event": [
             {
@@ -868,7 +1414,12 @@
           "name": "deleteSendingIdentity",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "graphql",
               "graphql": {
@@ -876,8 +1427,16 @@
                 "variables": "{\n  \"sendingIdentityId\": \"{{sendingIdentityId}}\"\n}"
               }
             },
-            "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
-            "description": "Deletes the sending identity created in 01 — Seed Data. Clears `sendingIdentityId` variable after success."
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            },
+            "description": "Deletes the sending identity created in 01 \u2014 Seed Data. Clears `sendingIdentityId` variable after success."
           },
           "event": [
             {

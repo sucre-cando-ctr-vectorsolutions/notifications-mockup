@@ -36,6 +36,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ISendingIdentityService, SendingIdentityService>();
 builder.Services.AddScoped<IEmailDeliveryEventService, EmailDeliveryEventService>();
+builder.Services.AddScoped<IEmailMessageService, EmailMessageService>();
 
 // ── Controllers (REST import endpoint) ───────────────────────────────────────
 builder.Services.AddControllers();
@@ -75,6 +76,8 @@ builder.Services
     .AddInputObjectType<UpdateSendingIdentityRestrictionsInput>() .BindRuntimeType<UpdateSendingIdentityRestrictionsInput>("UpdateSendingIdentityRestrictionsInput")
     .AddInputObjectType<UpdateSendingIdentityOwnershipInput>()  .BindRuntimeType<UpdateSendingIdentityOwnershipInput>("UpdateSendingIdentityOwnershipInput")
     .AddInputObjectType<SendEmailNotificationInput>()           .BindRuntimeType<SendEmailNotificationInput>("SendEmailNotificationInput")
+    .AddInputObjectType<SearchEmailMessagesInput>()             .BindRuntimeType<SearchEmailMessagesInput>("SearchEmailMessagesInput")
+    .AddInputObjectType<EmailMessageTimelineInput>()            .BindRuntimeType<EmailMessageTimelineInput>("EmailMessageTimelineInput")
 
     // ── SDL document (output types + root operations) ─────────────────────────
     .AddDocumentFromString(schemaSdl)
@@ -87,6 +90,7 @@ builder.Services
     .BindRuntimeType<EmailNotificationEntity>("EmailNotification")
     .BindRuntimeType<DeleteSendingIdentityModel>("DeleteSendingIdentity")
     .BindRuntimeType<SendNotificationErrorModel>("SendNotificationError")
+    .BindRuntimeType<EmailMessageEntity>("EmailMessage")
 
     // ── Resolver classes ──────────────────────────────────────────────────────
     .AddTypeExtension<QueryResolvers>()

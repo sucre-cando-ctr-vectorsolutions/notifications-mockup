@@ -62,6 +62,18 @@ type EmailSuppression @key(fields: "emailSuppressionId") {
   createdAt: DateTime
 }
 
+type EmailMessage {
+  emailMessageId: ID!
+  recipientAddress: String
+  externalUserId: String
+  messageId: String
+  status: EmailStatus
+  statusDateTime: DateTime
+  subject: String
+  applicationId: ID!
+  externalTenantId: String
+}
+
 type EmailNotification {
   emailNotificationId: ID!
   notificationId: ID!
@@ -100,6 +112,8 @@ extend type Query {
   notification(id: ID): Notification
   sendingIdentities(filter: SendingIdentityFilterInput): [SendingIdentity]
   emailDeliveryEvents(emailMessageId: ID!): [EmailDeliveryEvent]
+  searchEmailMessages(input: SearchEmailMessagesInput!): SearchEmailMessagesResult!
+  emailMessageTimeline(input: EmailMessageTimelineInput!): EmailMessageTimelineResult!
 }
 
 extend type Mutation {

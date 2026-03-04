@@ -1,5 +1,6 @@
 using Application.Entities;
 using Application.Inputs;
+using Application.Models;
 using Application.Services;
 using HotChocolate;
 using HotChocolate.Types;
@@ -36,4 +37,25 @@ public class QueryResolvers
         [Service] IEmailDeliveryEventService svc,
         CancellationToken cancellationToken)
         => await svc.GetByEmailMessageIdAsync(emailMessageId, cancellationToken);
+
+    public async Task<SearchEmailMessagesResult> SearchEmailMessages(
+        SearchEmailMessagesInput input,
+        [Service] IEmailMessageService svc,
+        CancellationToken cancellationToken)
+        => await svc.SearchAsync(input, cancellationToken);
+
+    public async Task<EmailMessageTimelineResult> EmailMessageTimeline(
+        EmailMessageTimelineInput input,
+        [Service] IEmailMessageService svc,
+        CancellationToken cancellationToken)
+    {
+        var result = await svc.GetTimelineAsync(input, cancellationToken);
+        if (result is null)
+            throw new GraphQLException(
+                ErrorBuilder.New()
+                    .SetMessage($"Email message '{input.EmailMessageId}' not found for {input.Year}-{input.Month:D2}.")
+                    .SetCode("EMAIL_MESSAGE_NOT_FOUND")
+                    .Build());
+        return result;
+    }
 }
